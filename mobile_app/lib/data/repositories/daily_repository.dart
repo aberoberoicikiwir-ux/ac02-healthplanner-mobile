@@ -114,6 +114,15 @@ class DailyRepository {
     await pullToday();
   }
 
+  /// Simpan langkah hari ini secara LOKAL saja (tanpa memanggil API).
+  /// Dipakai pedometer supaya tidak spam request tiap event sensor.
+  Future<void> saveStepsLocal({
+    required DateTime date,
+    required int steps,
+  }) async {
+    await _db.setLocalTodayLog(logDate: localDateString(date), steps: steps);
+  }
+
   Future<TargetEntry?> readTarget() => _db.getTarget();
 
   Future<DailyLogEntry?> readLog(String logDate) => _db.getDailyLog(logDate);

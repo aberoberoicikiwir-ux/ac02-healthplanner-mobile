@@ -22,6 +22,9 @@ import 'providers/profile_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/workout_provider.dart';
 import 'screens/auth_gate.dart';
+import 'screens/biometric_gate.dart';
+import 'services/biometric_service.dart';
+import 'services/pedometer_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -43,6 +46,8 @@ Future<void> main() async {
   final secureStorage = SecureStorageService();
   final api = ApiService(settingsService, secureStorage);
   final database = AppDatabase();
+  final pedometerService = PedometerService(prefs);
+  final biometricService = BiometricService();
 
   final authProvider = AuthProvider(api, secureStorage);
   await authProvider.restoreSession();
@@ -55,7 +60,7 @@ Future<void> main() async {
   final profileProvider = ProfileProvider(ProfileRepository(database, api));
   final workoutProvider = WorkoutProvider(WorkoutRepository(database, api));
   final mealProvider = MealProvider(MealRepository(database, api));
-  final dailyProvider = DailyProvider(DailyRepository(database, api));
+  final dailyProvider = DailyProvider(DailyRepository(database, api), pedometerService);
   final insightProvider = InsightProvider(InsightRepository(database, api));
   final coachProvider = CoachProvider(CoachRepository(database, api));
 
@@ -74,10 +79,16 @@ Future<void> main() async {
   authProvider.onLoggedOut = clearLocalData;
   authProvider.onSessionStart = clearLocalData;
 
+  // Aktifkan kembali pedometer bila pengguna pernah menyalakannya.
+  if (settingsService.pedometerEnabled) {
+    dailyProvider.enablePedometer();
+  }
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: authProvider),
+        Provider<BiometricService>.value(value: biometricService),
         ChangeNotifierProvider(
           create: (context) => SettingsProvider(settingsService),
         ),
@@ -121,7 +132,7 @@ class HealthPlannerApp extends StatelessWidget {
           ),
         );
       },
-      home: const AuthGate(),
+      home: const BiometricGate(child: AuthGate()),
     );
   }
 }

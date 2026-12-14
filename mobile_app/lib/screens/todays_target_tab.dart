@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/daily_provider.dart';
+import '../providers/settings_provider.dart';
 import '../providers/workout_provider.dart';
+import '../services/pedometer_service.dart';
 import '../theme/app_theme.dart';
 import 'meal_plan_screen.dart';
 import 'workout_plan_screen.dart';
@@ -13,10 +15,11 @@ class TodaysTargetTab extends StatelessWidget {
   const TodaysTargetTab({super.key});
 
   Future<void> _openLogSheet(BuildContext context) async {
+    final pedometerActive = context.read<DailyProvider>().pedometerActive;
     final result = await showModalBottomSheet<Map<String, num?>>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => const _DailyLogSheet(),
+      builder: (context) => _DailyLogSheet(pedometerActive: pedometerActive),
     );
     if (result == null || !context.mounted) return;
 
@@ -85,6 +88,8 @@ class TodaysTargetTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   const _TargetCard(),
+                  const SizedBox(height: 12),
+                  const _PedometerCard(),
                   const SizedBox(height: 16),
                   Consumer<WorkoutProvider>(
                     builder: (context, workoutProvider, child) {
@@ -341,8 +346,145 @@ class _TargetCard extends StatelessWidget {
   }
 }
 
+class _PedometerCard extends StatelessWidget {
+  const _PedometerCard();
+
+  Future<void> _enable(BuildContext context) async {
+    final daily = context.read<DailyProvider>();
+    final settings = context.read<SettingsProvider>();
+    final ok = await daily.enablePedometer();
+    await settings.setPedometerEnabled(ok);
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(daily.pedometerError ?? 'Gagal mengaktifkan pedometer.'),
+      ),
+    );
+  }
+
+  Future<void> _disable(BuildContext context) async {
+    final daily = context.read<DailyProvider>();
+    final settings = context.read<SettingsProvider>();
+    await daily.disablePedometer();
+    await settings.setPedometerEnabled(false);
+  }
+
+  Future<void> _openSettings(BuildContext context) async {
+    await context.read<DailyProvider>().openPedometerSettings();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final daily = context.watch<DailyProvider>();
+    final status = daily.pedometerStatus;
+    final steps = daily.pedometerSteps ?? daily.todayLog?.steps;
+
+    late final IconData icon;
+    late final String title;
+    late final String subtitle;
+    late final Color color;
+    switch (status) {
+      case PedometerStatus.running:
+        icon = Icons.directions_walk;
+        title = 'Pedometer aktif';
+        subtitle = steps == null
+            ? 'Menunggu data langkah...'
+            : '$steps langkah hari ini (otomatis)';
+        color = Colors.tealAccent;
+        break;
+      case PedometerStatus.unavailable:
+        icon = Icons.sensors_off;
+        title = 'Sensor langkah tidak tersedia';
+        subtitle = 'Isi langkah manual di tombol Catat Hari Ini.';
+        color = const Color(0xFFFFD08A);
+        break;
+      case PedometerStatus.permissionDenied:
+        icon = Icons.block;
+        title = 'Izin aktivitas ditolak';
+        subtitle = 'Beri izin agar langkah terhitung otomatis.';
+        color = const Color(0xFFFFD08A);
+        break;
+      case PedometerStatus.permissionPermanentlyDenied:
+        icon = Icons.settings;
+        title = 'Izin ditolak permanen';
+        subtitle = 'Aktifkan lewat pengaturan aplikasi.';
+        color = const Color(0xFFF09595);
+        break;
+      case PedometerStatus.disabled:
+        icon = Icons.directions_walk;
+        title = 'Pedometer nonaktif';
+        subtitle = 'Aktifkan untuk menghitung langkah otomatis.';
+        color = Colors.white70;
+        break;
+    }
+
+    Widget? action;
+    switch (status) {
+      case PedometerStatus.running:
+        action = TextButton(
+          onPressed: () => _disable(context),
+          child: const Text('Matikan'),
+        );
+        break;
+      case PedometerStatus.disabled:
+      case PedometerStatus.permissionDenied:
+        action = TextButton(
+          onPressed: () => _enable(context),
+          child: const Text('Aktifkan'),
+        );
+        break;
+      case PedometerStatus.permissionPermanentlyDenied:
+        action = TextButton(
+          onPressed: () => _openSettings(context),
+          child: const Text('Pengaturan'),
+        );
+        break;
+      case PedometerStatus.unavailable:
+        action = null;
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
 class _DailyLogSheet extends StatefulWidget {
-  const _DailyLogSheet();
+  const _DailyLogSheet({this.pedometerActive = false});
+
+  final bool pedometerActive;
 
   @override
   State<_DailyLogSheet> createState() => _DailyLogSheetState();
@@ -382,9 +524,11 @@ class _DailyLogSheetState extends State<_DailyLogSheet> {
     final waterText = _water.text.trim();
     final weightText = _weight.text.trim();
 
-    final steps = stepsText.isEmpty
+    final steps = widget.pedometerActive
         ? null
-        : int.tryParse(stepsText.replaceAll('.', '').replaceAll(',', ''));
+        : (stepsText.isEmpty
+              ? null
+              : int.tryParse(stepsText.replaceAll('.', '').replaceAll(',', '')));
     final water = waterText.isEmpty
         ? null
         : double.tryParse(waterText.replaceAll(',', '.'));
@@ -392,7 +536,7 @@ class _DailyLogSheetState extends State<_DailyLogSheet> {
         ? null
         : double.tryParse(weightText.replaceAll(',', '.'));
 
-    if (stepsText.isNotEmpty && steps == null) {
+    if (!widget.pedometerActive && stepsText.isNotEmpty && steps == null) {
       setState(() => _error = 'Langkah harus berupa angka bulat.');
       return;
     }
@@ -426,12 +570,37 @@ class _DailyLogSheetState extends State<_DailyLogSheet> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _steps,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Langkah'),
-          ),
-          const SizedBox(height: 12),
+          if (widget.pedometerActive) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.tealAccent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.directions_walk, color: Colors.tealAccent),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Langkah terisi otomatis dari pedometer. '
+                      'Air dan berat tetap bisa diisi manual.',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ] else ...[
+            TextField(
+              controller: _steps,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Langkah'),
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             controller: _water,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

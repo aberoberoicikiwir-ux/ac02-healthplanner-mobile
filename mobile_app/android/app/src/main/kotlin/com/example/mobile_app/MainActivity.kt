@@ -1,5 +1,6 @@
 package com.example.mobile_app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity (bukan FlutterActivity) wajib untuk local_auth.
+class MainActivity : FlutterFragmentActivity()
