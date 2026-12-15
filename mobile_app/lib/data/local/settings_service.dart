@@ -11,10 +11,22 @@ class SettingsService {
   static const _notifKey = 'notifications_enabled';
   static const _offlineKey = 'simulate_offline';
   static const _baseUrlKey = 'api_base_url';
+  static const _pedometerKey = 'pedometer_enabled';
+  static const _biometricKey = 'biometric_lock_enabled';
 
   bool get notificationsEnabled => _prefs.getBool(_notifKey) ?? true;
   Future<bool> setNotificationsEnabled(bool value) =>
       _prefs.setBool(_notifKey, value);
+
+  /// Pedometer (langkah otomatis). Default mati sampai pengguna mengaktifkan.
+  bool get pedometerEnabled => _prefs.getBool(_pedometerKey) ?? false;
+  Future<bool> setPedometerEnabled(bool value) =>
+      _prefs.setBool(_pedometerKey, value);
+
+  /// Kunci aplikasi dengan biometrik/PIN. Default mati.
+  bool get biometricLockEnabled => _prefs.getBool(_biometricKey) ?? false;
+  Future<bool> setBiometricLockEnabled(bool value) =>
+      _prefs.setBool(_biometricKey, value);
 
   /// Hanya untuk demo: memaksa API gagal supaya terlihat app tetap
   /// menampilkan data dari database lokal.

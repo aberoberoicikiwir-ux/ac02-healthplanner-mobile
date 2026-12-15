@@ -55,6 +55,8 @@ Build debug mengizinkan HTTP polos (`usesCleartextTraffic`) dan sudah meminta iz
 - Tanya Coach: chat AI dengan persona PT gym, riwayat per akun, maksimal 20 pertanyaan/hari
 - Offline-first: semua data terakhir tetap tampil saat offline; perubahan lokal dikirim saat sinkron
 - Bottom Navigation 4 tab: Today's Target, Progres, Insight AI, Profil
+- **Pedometer**: langkah otomatis dari sensor perangkat (izin `ACTIVITY_RECOGNITION`), dengan fallback input manual bila izin ditolak atau sensor tidak tersedia
+- **Kunci biometrik**: buka aplikasi dengan sidik jari/wajah, fallback ke PIN/pola perangkat
 
 ## Task 9: Local Storage & Data Persistence
 
@@ -140,6 +142,64 @@ database atau penyedia AI secara langsung.
 Untuk mendemonstrasikan mode offline, nyalakan **Simulasi offline (demo)** di tab Profil,
 lalu tarik layar Workout Plan / Meal Plan ke bawah. Pesan gagal sinkron muncul, tetapi
 data tetap tampil dari database lokal.
+
+## Integrasi Native Device & Hardware (Pertemuan 11)
+
+Aplikasi memakai dua fitur perangkat native, lengkap dengan penanganan izin
+runtime dan fallback.
+
+### 1. Pedometer (sensor langkah)
+
+- Plugin: `pedometer` 4.2.0, membaca `TYPE_STEP_COUNTER`.
+- Izin Android 10+: `ACTIVITY_RECOGNITION` diminta lewat `permission_handler`.
+- Baseline harian disimpan di `shared_preferences`; langkah dihitung dari selisih
+  pembacaan sensor sejak boot (`lib/utils/pedometer_math.dart`).
+- Langkah otomatis mengisi **Today's Target** dan tersimpan ke Drift lalu disinkronkan
+  ke backend.
+- Fallback:
+  - izin ditolak → pesan + tombol **Pengaturan**, input manual tetap bisa dipakai;
+  - sensor tidak tersedia (sebagian Samsung) → pesan + input manual;
+  - offline → langkah tetap tersimpan lokal, sinkron saat online.
+
+### 2. Kunci biometrik
+
+- Plugin: `local_auth` 3.0.3.
+- Izin Android: `USE_BIOMETRIC` (+ `USE_FINGERPRINT` untuk perangkat lama).
+- `MainActivity` memakai `FlutterFragmentActivity` (wajib untuk `local_auth`).
+- Aktifkan di **Profil > Kunci biometrik**; verifikasi dulu sebelum diaktifkan.
+- Saat app dibuka kembali, layar **Aplikasi Terkunci** muncul; ketuk **Buka** lalu
+  verifikasi dengan sidik jari/PIN.
+- Fallback ke PIN/pola perangkat (`biometricOnly: false`). Bila verifikasi gagal,
+  layar kunci menyediakan tombol **Buka** (coba lagi) dan **Keluar**.
+
+### Izin di AndroidManifest
+
+```xml
+<uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+<uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+<uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+```
+
+### Demo di HP fisik
+
+Pedometer **tidak bisa didemokan di emulator** karena emulator tidak punya sensor
+step counter. Gunakan HP Android fisik.
+
+1. Aktifkan **Developer options + USB debugging**.
+2. Hubungkan USB, lalu `adb devices` dan izinkan di HP.
+3. Backend di laptop, pilih salah satu:
+   - **USB:** `adb reverse tcp:3000 tcp:3000`, lalu di app
+     **Profil > Alamat Server** isi `http://127.0.0.1:3000/api`.
+   - **Hotspot HP / Wi-Fi:** isi `http://<IP-LAN-laptop>:3000/api` dan izinkan
+     port 3000 di firewall.
+4. Jalankan `flutter run`, atau install APK:
+   `adb install -r build\app\outputs\flutter-apk\app-debug.apk`.
+5. Di **Today's Target**, tekan **Aktifkan** pada kartu Pedometer, izinkan
+   aktivitas fisik, lalu berjalan beberapa langkah.
+6. Di **Profil**, aktifkan **Kunci biometrik** dan uji dengan menutup/membuka app.
+
+> Catatan: `permission_handler` dipin ke `^12.0.0` karena versi 13.x membutuhkan
+> compileSdk 37, sedangkan proyek ini memakai compileSdk 36.
 
 ## Tampilan Aplikasi (Hasil Slicing)
 

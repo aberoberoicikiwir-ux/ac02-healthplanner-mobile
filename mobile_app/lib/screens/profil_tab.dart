@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../providers/daily_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/biometric_service.dart';
 import '../theme/app_theme.dart';
 import 'health_profile_screen.dart';
 
@@ -117,6 +119,64 @@ class ProfilTab extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Alamat server disimpan.')));
+  }
+
+  Future<void> _togglePedometer(BuildContext context, bool value) async {
+    final daily = context.read<DailyProvider>();
+    final settings = context.read<SettingsProvider>();
+    if (!value) {
+      await daily.disablePedometer();
+      await settings.setPedometerEnabled(false);
+      return;
+    }
+    final ok = await daily.enablePedometer();
+    await settings.setPedometerEnabled(ok);
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(daily.pedometerError ?? 'Gagal mengaktifkan pedometer.'),
+      ),
+    );
+  }
+
+  Future<void> _toggleBiometric(BuildContext context, bool value) async {
+    final settings = context.read<SettingsProvider>();
+    if (!value) {
+      await settings.setBiometricLockEnabled(false);
+      return;
+    }
+    final biometric = context.read<BiometricService>();
+    final available = await biometric.isAvailable();
+    if (!available) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Perangkat tidak punya biometrik/PIN yang terdaftar.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    final ok = await biometric.authenticate(
+      reason: 'Aktifkan kunci aplikasi',
+    );
+    if (!ok) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Verifikasi gagal. Kunci tidak diaktifkan.'),
+          ),
+        );
+      }
+      return;
+    }
+    await settings.setBiometricLockEnabled(true);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Kunci biometrik diaktifkan.')),
+    );
   }
 
   String _genderLabel(String? value) {
@@ -296,6 +356,20 @@ class ProfilTab extends StatelessWidget {
                       label: 'Simulasi offline (demo)',
                       value: settings.simulateOffline,
                       onChanged: (val) => settings.setSimulateOffline(val),
+                    ),
+                    const Divider(color: Colors.white24, height: 1),
+                    _switchRow(
+                      icon: Icons.directions_walk,
+                      label: 'Pedometer (langkah otomatis)',
+                      value: settings.pedometerEnabled,
+                      onChanged: (val) => _togglePedometer(context, val),
+                    ),
+                    const Divider(color: Colors.white24, height: 1),
+                    _switchRow(
+                      icon: Icons.fingerprint,
+                      label: 'Kunci biometrik',
+                      value: settings.biometricLockEnabled,
+                      onChanged: (val) => _toggleBiometric(context, val),
                     ),
                   ],
                 ),

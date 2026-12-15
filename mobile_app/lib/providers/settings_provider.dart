@@ -11,11 +11,23 @@ class SettingsProvider extends ChangeNotifier {
 
   bool get notificationsEnabled => _service.notificationsEnabled;
   bool get simulateOffline => _service.simulateOffline;
+  bool get pedometerEnabled => _service.pedometerEnabled;
+  bool get biometricLockEnabled => _service.biometricLockEnabled;
   String get apiBaseUrl => _service.apiBaseUrl;
   String get defaultApiBaseUrl => _service.defaultApiBaseUrl;
 
   Future<void> setNotificationsEnabled(bool value) async {
     await _service.setNotificationsEnabled(value);
+    notifyListeners();
+  }
+
+  Future<void> setPedometerEnabled(bool value) async {
+    await _service.setPedometerEnabled(value);
+    notifyListeners();
+  }
+
+  Future<void> setBiometricLockEnabled(bool value) async {
+    await _service.setBiometricLockEnabled(value);
     notifyListeners();
   }
 
