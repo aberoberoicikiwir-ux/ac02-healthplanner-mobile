@@ -39,6 +39,10 @@ const pool = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  // DATETIME (mis. reviewed_at, created_at) di TiDB Cloud tersimpan dalam UTC.
+  // 'Z' = baca/tulis DATETIME sebagai UTC. Untuk MySQL lokal yang menyimpan WIB,
+  // set DB_TIMEZONE=local (atau +07:00) di .env.
+  timezone: process.env.DB_TIMEZONE || 'Z',
   ...(ssl ? { ssl } : {}),
   waitForConnections: true,
   connectionLimit: 10,

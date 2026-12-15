@@ -10,6 +10,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
 })
 
 const shortDateFormatter = new Intl.DateTimeFormat('id-ID', {
