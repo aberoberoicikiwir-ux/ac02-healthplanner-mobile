@@ -1,0 +1,48 @@
+# Blueprint Render untuk Backend HealthMaxxing (Express).
+# Cara pakai: Render Dashboard > New > Blueprint > pilih repo ini.
+# Nilai `sync: false` akan diminta saat pembuatan service (jangan ditulis di repo).
+services:
+  - type: web
+    name: healthmaxxing-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Jakarta
+      - key: DB_NAME
+        value: healthmaxxing
+      - key: DB_SSL
+        value: "true"
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: AI_MAX_ATTEMPTS
+        value: "2"
+      - key: AI_COACH_DAILY_LIMIT
+        value: "20"
