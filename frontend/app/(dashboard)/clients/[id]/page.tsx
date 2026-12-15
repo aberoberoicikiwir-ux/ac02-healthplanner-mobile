@@ -14,6 +14,7 @@ import { notFound } from 'next/navigation'
 import { ProgressCharts } from '@/components/charts/progress-charts'
 import { EmptyState } from '@/components/ui/empty-state'
 import { StatusBadge } from '@/components/ui/status-badge'
+import { ResetPasswordForm } from '@/components/clients/reset-password-form'
 import { GeneratePlanForm } from '@/components/plans/generate-plan-form'
 import { ApiError } from '@/lib/api'
 import {
@@ -124,7 +125,9 @@ export default async function ClientDetailPage({
               </h2>
               <StatusBadge status={analysis?.status ?? 'none'} />
             </div>
-            <p className="mt-1 text-sm text-text-muted">{client.email}</p>
+            <p className="mt-1 text-sm text-text-muted">
+              @{client.username} · {client.email}
+            </p>
             <p className="mt-3 text-sm text-text-secondary">
               {client.weight_current} kg sekarang · target {client.weight_target}{' '}
               kg
@@ -289,6 +292,20 @@ export default async function ClientDetailPage({
         </p>
         <div className="mt-4 max-w-sm">
           <GeneratePlanForm clientId={clientId} />
+        </div>
+      </details>
+
+      <details id="reset-password" className="panel p-5 sm:p-6">
+        <summary className="cursor-pointer list-none text-sm font-semibold text-accent">
+          Reset password klien
+        </summary>
+        <p className="mt-2 text-xs leading-6 text-text-muted">
+          Buat password sementara baru untuk klien yang lupa password. Password
+          lama tidak bisa dilihat (tersimpan sebagai hash). Tampilkan password
+          sementara ini sekali ke klien; catat juga di audit log.
+        </p>
+        <div className="mt-4 max-w-sm">
+          <ResetPasswordForm clientId={clientId} username={client.username} />
         </div>
       </details>
 

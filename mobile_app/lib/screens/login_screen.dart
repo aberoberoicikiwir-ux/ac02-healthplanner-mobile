@@ -54,8 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Lupa Password'),
         content: const Text(
-          'Hubungi admin/PT untuk reset password akunmu. '
-          'Admin akan memberikan password sementara yang bisa kamu pakai untuk masuk.',
+          'Klien: minta reset password ke PT kamu (lihat Profil > Personal Trainer). '
+          'Admin akan memberi password sementara untuk masuk. '
+          'PT/admin: hubungi aberoberoicikiwir@gmail.com.',
         ),
         actions: [
           TextButton(

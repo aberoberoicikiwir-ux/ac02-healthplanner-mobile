@@ -6,7 +6,10 @@ const { profileErrors, dailyLogErrors } = require('../utils/validate');
 // GET /api/clients/me/profile
 const getMyProfile = asyncHandler(async (req, res) => {
   const [rows] = await pool.query(
-    `SELECT * FROM client_profiles WHERE user_id = ?`,
+    `SELECT cp.*, pt.name AS pt_name, pt.username AS pt_username
+     FROM client_profiles cp
+     LEFT JOIN users pt ON pt.user_id = cp.assigned_pt_id
+     WHERE cp.user_id = ?`,
     [req.user.user_id]
   );
 

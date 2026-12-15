@@ -102,6 +102,14 @@ export function generatePlan(
   )
 }
 
+export function resetClientPassword(clientId: number | string, token: string) {
+  return apiFetch<{
+    message: string
+    username: string
+    temporary_password: string
+  }>(`/pt/clients/${clientId}/reset-password`, token, { method: 'POST' })
+}
+
 export function approveAnalysis(analysisId: number, token: string) {
   return apiFetch<{ message: string }>(
     `/pt/ai-analysis/${analysisId}/approve`,

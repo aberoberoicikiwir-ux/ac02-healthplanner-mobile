@@ -22,6 +22,7 @@ export interface PtClient {
   weight_current: number
   weight_target: number
   name: string
+  username: string
   email: string
 }
 

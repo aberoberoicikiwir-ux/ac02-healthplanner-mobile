@@ -142,9 +142,12 @@ Lalu PT bisa melihatnya lewat `GET /api/pt/clients/1/ai-analysis/current`. Hasil
 
 **Memakai Gemini sungguhan:** isi `GEMINI_API_KEY` (dari Google AI Studio) dan `GEMINI_MODEL` (nama model yang tersedia untuk akunmu) di `.env`, set `AI_PROVIDER=gemini`, restart server. Penyedia ini belum pernah diuji ke server Gemini; uji pertama sebaiknya dengan satu klien dan periksa `meta` serta `audit_logs` bila gagal.
 
-## Reset password (admin, tanpa layanan email)
+## Reset password (tanpa layanan email)
 
-Pengguna yang lupa password menghubungi admin/PT. Admin mereset password lewat salah satu cara:
+Password disimpan sebagai hash bcrypt (tidak bisa dilihat/dikembalikan). Reset dilakukan oleh PT atau admin:
+
+- **PT mereset klien bimbingannya dari web**: tombol **Reset password klien** di detail klien -> `POST /api/pt/clients/:clientId/reset-password` (JWT PT) -> password sementara acak dikembalikan sekali untuk diberikan ke klien. Tercatat di `audit_logs` (`pt_reset_client_password`).
+- **Admin** mereset akun PT atau kasus darurat lewat cara berikut:
 
 1. **Script lokal** (koneksi mengikuti `.env`):
 
@@ -165,7 +168,7 @@ curl -X POST http://localhost:3000/api/internal/users/reset-password \
 
 `identifier` = username atau email; `new_password` minimal 6 karakter. Reset dicatat di `audit_logs` (`admin_reset_password`).
 
-> Belum ada fitur "lupa password" mandiri via email. Password disimpan sebagai hash bcrypt (tidak bisa dikembalikan); reset hanya bisa dilakukan admin.
+> Belum ada fitur "lupa password" mandiri via email. Klien yang lupa password menghubungi PT-nya; PT yang lupa password menghubungi admin (kontak tertera di halaman login web).
 
 ## Struktur folder
 

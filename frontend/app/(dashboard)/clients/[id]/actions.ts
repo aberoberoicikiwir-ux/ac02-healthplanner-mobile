@@ -7,12 +7,18 @@ import {
   approveAnalysis,
   generatePlan,
   overrideAnalysis,
+  resetClientPassword,
 } from '@/lib/pt'
 import { requireSession } from '@/lib/session'
 import type { PlanOutput } from '@/types/api'
 
 export interface ActionState {
   error: string | null
+}
+
+export interface ResetPasswordState {
+  error: string | null
+  result: { username: string; temporaryPassword: string } | null
 }
 
 function errorMessage(error: unknown) {
@@ -55,6 +61,31 @@ export async function generatePlanAction(
   }
 
   return { error: null }
+}
+
+export async function resetClientPasswordAction(
+  _previousState: ResetPasswordState,
+  formData: FormData,
+): Promise<ResetPasswordState> {
+  const session = await requireSession()
+  const clientId = String(formData.get('clientId') ?? '')
+
+  if (!clientId) {
+    return { error: 'Data klien tidak valid.', result: null }
+  }
+
+  try {
+    const result = await resetClientPassword(clientId, session.token)
+    return {
+      error: null,
+      result: {
+        username: result.username,
+        temporaryPassword: result.temporary_password,
+      },
+    }
+  } catch (error) {
+    return { error: errorMessage(error), result: null }
+  }
 }
 
 export async function approveAction(

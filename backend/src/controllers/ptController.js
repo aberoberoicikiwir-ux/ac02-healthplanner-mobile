@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const asyncHandler = require('../utils/asyncHandler');
 const pool = require('../config/db');
 const AiError = require('../services/ai/AiError');
@@ -149,6 +151,72 @@ const generatePlan = asyncHandler(async (req, res) => {
   res.status(result.status).json(result.body);
 });
 
+function randomTemporaryPassword(length = 10) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  let out = '';
+  for (let i = 0; i < length; i += 1) {
+    out += chars[crypto.randomInt(chars.length)];
+  }
+  return out;
+}
+
+// POST /api/pt/clients/:clientId/reset-password
+// PT mereset password klien bimbingannya menjadi password sementara baru.
+// Password lama tidak bisa dilihat (bcrypt hash); password sementara dikembalikan
+// sekali agar PT bisa menyampaikannya ke klien.
+const resetClientPassword = asyncHandler(async (req, res) => {
+  const clientId = Number(req.params.clientId);
+
+  if (!Number.isInteger(clientId) || clientId < 1) {
+    return res.status(400).json({
+      message: 'clientId harus berupa bilangan bulat positif.',
+    });
+  }
+
+  if (!(await ptModel.isMyClient(req.user.user_id, clientId))) {
+    return res.status(403).json(FORBIDDEN);
+  }
+
+  const [rows] = await pool.query(
+    `SELECT u.user_id, u.username
+     FROM client_profiles cp
+     JOIN users u ON u.user_id = cp.user_id
+     WHERE cp.client_id = ? LIMIT 1`,
+    [clientId]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: 'Klien tidak ditemukan.' });
+  }
+
+  const client = rows[0];
+  const temporaryPassword = randomTemporaryPassword();
+  const passwordHash = await bcrypt.hash(temporaryPassword, 10);
+  await pool.query(
+    `UPDATE users SET password_hash = ? WHERE user_id = ?`,
+    [passwordHash, client.user_id]
+  );
+
+  try {
+    await pool.query(
+      `INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, severity)
+       VALUES (?, 'pt_reset_client_password', 'users', ?, ?, 'warning')`,
+      [
+        req.user.user_id,
+        client.user_id,
+        JSON.stringify({ client_id: clientId, username: client.username }),
+      ]
+    );
+  } catch (e) {
+    // Gagal menulis audit log tidak boleh menggagalkan reset password.
+  }
+
+  res.json({
+    message: 'Password klien berhasil direset. Berikan password sementara ini ke klien.',
+    username: client.username,
+    temporary_password: temporaryPassword,
+  });
+});
+
 module.exports = {
   getMyClients,
   getClientDetail,
@@ -157,4 +225,5 @@ module.exports = {
   approveAiAnalysis,
   overrideAiAnalysis,
   generatePlan,
+  resetClientPassword,
 };
