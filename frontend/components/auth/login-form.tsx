@@ -82,10 +82,14 @@ export function LoginForm() {
       <SubmitButton />
 
       <p className="text-center text-xs leading-5 text-text-muted">
-        Lupa password?{' '}
-        <span className="font-semibold text-text-secondary">
-          Hubungi admin/PT untuk reset password.
-        </span>
+        Lupa password? Klien minta reset ke PT-nya; PT hubungi admin di{' '}
+        <a
+          href="mailto:aberoberoicikiwir@gmail.com"
+          className="font-semibold text-text-secondary hover:text-accent"
+        >
+          aberoberoicikiwir@gmail.com
+        </a>
+        .
       </p>
     </form>
   )

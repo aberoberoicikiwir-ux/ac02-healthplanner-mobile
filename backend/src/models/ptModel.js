@@ -58,7 +58,7 @@ async function listClients(ptUserId, { page, limit, search, status, sort, order 
   const offset = (page - 1) * limit;
 
   const [rows] = await pool.query(
-    `SELECT cp.client_id, cp.status, cp.weight_current, cp.weight_target, u.name, u.email
+    `SELECT cp.client_id, cp.status, cp.weight_current, cp.weight_target, u.name, u.username, u.email
      FROM client_profiles cp
      JOIN users u ON u.user_id = cp.user_id
      WHERE ${whereSql}
@@ -80,7 +80,7 @@ async function listClients(ptUserId, { page, limit, search, status, sort, order 
 
 async function getClientDetail(ptUserId, clientId) {
   const [rows] = await pool.query(
-    `SELECT cp.*, u.name, u.email
+    `SELECT cp.*, u.name, u.username, u.email
      FROM client_profiles cp
      JOIN users u ON u.user_id = cp.user_id
      WHERE cp.client_id = ? AND cp.assigned_pt_id = ?`,

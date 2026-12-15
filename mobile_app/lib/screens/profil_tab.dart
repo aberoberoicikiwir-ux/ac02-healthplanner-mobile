@@ -257,7 +257,9 @@ class ProfilTab extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           profile.hasPt
-                              ? 'PT: sudah terhubung'
+                              ? (profile.ptUsername != null
+                                  ? 'PT: ${profile.ptName ?? profile.ptUsername} (@${profile.ptUsername})'
+                                  : 'PT: sudah terhubung')
                               : 'PT: belum dipilih',
                           style: const TextStyle(
                             color: Colors.white54,

@@ -17,6 +17,7 @@ router.get('/clients/:clientId', ptController.getClientDetail);
 router.get('/clients/:clientId/progress', ptController.getClientProgress);
 
 router.post('/clients/:clientId/generate-plan', ptController.generatePlan);
+router.post('/clients/:clientId/reset-password', ptController.resetClientPassword);
 router.get(
   '/clients/:clientId/ai-analysis/current',
   ptController.getCurrentAiAnalysis,

@@ -108,6 +108,7 @@ Contoh pertanyaan berisiko: POST `{ "message": "Obat apa untuk nyeri dada saya?"
 | GET | `/api/pt/clients?status=active` | Daftar klien aktif milik PT ini | — | `client_profiles`, `users` |
 | GET | `/api/pt/clients/:clientId` | Detail profil satu klien | — | `client_profiles` |
 | GET | `/api/pt/clients/:clientId/progress?from=&to=` | Data grafik berat badan & langkah harian | — | `daily_logs` |
+| POST | `/api/pt/clients/:clientId/reset-password` | PT mereset password klien bimbingannya menjadi password sementara acak (password lama tidak bisa dilihat); balasan memuat `temporary_password` sekali | — | `users`, `audit_logs` |
 
 ---
 

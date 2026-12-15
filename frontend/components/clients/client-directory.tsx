@@ -287,7 +287,7 @@ export function ClientDirectory({
                         {client.name}
                       </Link>
                       <p className="mt-0.5 text-xs text-text-muted">
-                        {client.email}
+                        @{client.username} · {client.email}
                       </p>
                     </td>
                     <td className="px-5 py-4 text-text-secondary">

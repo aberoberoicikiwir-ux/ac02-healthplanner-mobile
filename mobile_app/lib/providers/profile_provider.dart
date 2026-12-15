@@ -26,6 +26,8 @@ class ProfileProvider extends ChangeNotifier {
   String? get birthDate => _profile?['birth_date']?.toString();
   String? get activityLevel => _profile?['activity_level']?.toString();
   bool get hasPt => _profile?['assigned_pt_id'] != null;
+  String? get ptName => _profile?['pt_name']?.toString();
+  String? get ptUsername => _profile?['pt_username']?.toString();
 
   Future<void> load() async {
     if (_loading) return;
