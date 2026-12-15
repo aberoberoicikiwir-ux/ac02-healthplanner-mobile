@@ -1,0 +1,14 @@
+name: Keep Render API awake
+
+on:
+  schedule:
+    # Render free tier tidur setelah ~15 menit tanpa akses; ping tiap 10 menit.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        run: curl -fsS --max-time 90 https://healthmaxxing-api.onrender.com/api/health
