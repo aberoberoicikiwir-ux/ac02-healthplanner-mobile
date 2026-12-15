@@ -33,6 +33,11 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
+            // R8 dimatikan: shared_preferences_android 2.5.0 memakai Pigeon
+            // (method dipanggil berdasarkan nama), sehingga R8 menghapus
+            // SharedPreferencesApiRegistrar.getAll -> NoSuchMethodError/layar hitam.
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("debug")
         }
     }
