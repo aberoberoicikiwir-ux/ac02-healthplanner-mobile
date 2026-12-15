@@ -80,6 +80,13 @@ export function LoginForm() {
       )}
 
       <SubmitButton />
+
+      <p className="text-center text-xs leading-5 text-text-muted">
+        Lupa password?{' '}
+        <span className="font-semibold text-text-secondary">
+          Hubungi admin/PT untuk reset password.
+        </span>
+      </p>
     </form>
   )
 }

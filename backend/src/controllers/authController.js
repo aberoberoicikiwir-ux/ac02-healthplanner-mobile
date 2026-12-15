@@ -79,4 +79,50 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ message: 'Logout berhasil.' });
 });
 
-module.exports = { register, login, logout };
+// POST /api/internal/users/reset-password
+// Dipanggil admin/developer (header X-Internal-Key), bukan dari Mobile/Web.
+// Belum ada layanan email: pengguna yang lupa password menghubungi admin/PT,
+// lalu admin mereset password ke password sementara.
+const resetPasswordByAdmin = asyncHandler(async (req, res) => {
+  const { identifier, new_password } = req.body || {};
+
+  if (typeof identifier !== 'string' || !identifier.trim()) {
+    return res.status(400).json({ message: 'identifier (username atau email) wajib diisi.' });
+  }
+  if (typeof new_password !== 'string' || new_password.length < 6) {
+    return res.status(400).json({ message: 'new_password minimal 6 karakter.' });
+  }
+
+  const ident = identifier.trim();
+  const [rows] = await pool.query(
+    `SELECT user_id, username, role FROM users WHERE username = ? OR email = ? LIMIT 1`,
+    [ident, ident]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: 'User tidak ditemukan.' });
+  }
+
+  const user = rows[0];
+  const passwordHash = await bcrypt.hash(new_password, 10);
+  await pool.query(
+    `UPDATE users SET password_hash = ? WHERE user_id = ?`,
+    [passwordHash, user.user_id]
+  );
+
+  try {
+    await pool.query(
+      `INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, severity)
+       VALUES (NULL, 'admin_reset_password', 'users', ?, ?, 'warning')`,
+      [user.user_id, JSON.stringify({ username: user.username })]
+    );
+  } catch (e) {
+    // Gagal menulis audit log tidak boleh menggagalkan reset password.
+  }
+
+  res.json({
+    message: 'Password berhasil direset.',
+    user: { user_id: user.user_id, username: user.username, role: user.role },
+  });
+});
+
+module.exports = { register, login, logout, resetPasswordByAdmin };

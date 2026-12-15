@@ -48,6 +48,25 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
+  Future<void> _showForgotPasswordInfo() {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Lupa Password'),
+        content: const Text(
+          'Hubungi admin/PT untuk reset password akunmu. '
+          'Admin akan memberikan password sementara yang bisa kamu pakai untuk masuk.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -158,6 +177,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: _isLoading ? null : _showForgotPasswordInfo,
+                      child: const Text(
+                        'Lupa password?',
+                        style: TextStyle(color: Colors.white70),
                       ),
                     ),
                   ],

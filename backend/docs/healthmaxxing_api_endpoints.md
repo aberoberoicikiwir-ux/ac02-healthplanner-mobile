@@ -147,8 +147,11 @@ Contoh pertanyaan berisiko: POST `{ "message": "Obat apa untuk nyeri dada saya?"
 | Method | Path | Deskripsi | Body Request | Tabel |
 |---|---|---|---|---|
 | POST | `/api/internal/ai/generate-weekly-plan` | Menyusun rencana mingguan lewat AI, memvalidasinya, lalu menyimpannya sebagai `pending` untuk direview PT | `{ client_id, week_start_date? }` | `ai_analysis_results`, `audit_logs`, `notifications` |
+| POST | `/api/internal/users/reset-password` | Reset password user (username/email) oleh admin; tanpa layanan email | `{ identifier, new_password }` | `users`, `audit_logs` |
 
 **Autentikasi:** header `X-Internal-Key: <INTERNAL_API_KEY dari .env>`, **bukan** JWT pengguna. Kalau `INTERNAL_API_KEY` kosong atau kurang dari 16 karakter, endpoint ini mati (503), bukan terbuka.
+
+`/api/internal/users/reset-password`: `identifier` = username atau email, `new_password` minimal 6 karakter. Reset dicatat ke `audit_logs` (`admin_reset_password`).
 
 **Body:** `client_id` (bilangan bulat, wajib). `week_start_date` (`YYYY-MM-DD`, opsional) harus hari **Senin**, tidak lebih awal dari minggu ini, dan maksimal 8 minggu ke depan. Default: Senin berikutnya (setelah hari ini).
 

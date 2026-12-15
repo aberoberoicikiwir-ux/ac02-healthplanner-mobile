@@ -142,6 +142,31 @@ Lalu PT bisa melihatnya lewat `GET /api/pt/clients/1/ai-analysis/current`. Hasil
 
 **Memakai Gemini sungguhan:** isi `GEMINI_API_KEY` (dari Google AI Studio) dan `GEMINI_MODEL` (nama model yang tersedia untuk akunmu) di `.env`, set `AI_PROVIDER=gemini`, restart server. Penyedia ini belum pernah diuji ke server Gemini; uji pertama sebaiknya dengan satu klien dan periksa `meta` serta `audit_logs` bila gagal.
 
+## Reset password (admin, tanpa layanan email)
+
+Pengguna yang lupa password menghubungi admin/PT. Admin mereset password lewat salah satu cara:
+
+1. **Script lokal** (koneksi mengikuti `.env`):
+
+```bash
+npm run reset:password -- <username|email> [password-baru]
+```
+
+Tanpa `password-baru`, password sementara acak akan ditampilkan. Untuk TiDB, set env `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` seperti saat `seed:demo`.
+
+2. **Endpoint internal** (header `X-Internal-Key`):
+
+```bash
+curl -X POST http://localhost:3000/api/internal/users/reset-password \
+  -H "Content-Type: application/json" \
+  -H "X-Internal-Key: <INTERNAL_API_KEY>" \
+  -d '{"identifier":"klien_demo","new_password":"password-baru"}'
+```
+
+`identifier` = username atau email; `new_password` minimal 6 karakter. Reset dicatat di `audit_logs` (`admin_reset_password`).
+
+> Belum ada fitur "lupa password" mandiri via email. Password disimpan sebagai hash bcrypt (tidak bisa dikembalikan); reset hanya bisa dilakukan admin.
+
 ## Struktur folder
 
 ```
