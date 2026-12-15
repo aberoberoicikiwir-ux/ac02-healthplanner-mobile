@@ -7,7 +7,7 @@ Capstone Project - Tim A25-CS034
 | Folder | Bagian | Dikerjakan oleh |
 |---|---|---|
 | `mobile_app/` | Mobile App (Flutter) + AI - | M. Ikhsan Panusunan Nasution |
-| `backend/` | Backend (Express.js + MySQL + AI) | Abdullah Abas Bawazir |
+| `backend/` | Backend (Express.js + MySQL) | Abdullah Abas Bawazir |
 | `frontend/` | Dashboard Web Next.js App Router - untuk PT | M. Ikhsan Panusunan Nasution |
 
 ## Tema Proyek
