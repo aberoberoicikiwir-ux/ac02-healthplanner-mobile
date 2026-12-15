@@ -197,7 +197,7 @@ export function AppShell({
 
             <div className="hidden items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-text-muted sm:flex">
               <span className="h-2 w-2 rounded-full bg-success" />
-              Backend lokal
+              Backend online
             </div>
           </div>
         </header>
