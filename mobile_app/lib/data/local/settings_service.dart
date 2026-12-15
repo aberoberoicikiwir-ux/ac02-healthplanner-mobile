@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Penyimpanan PENGATURAN (kecil & tidak sensitif) -> shared_preferences.
@@ -34,14 +33,10 @@ class SettingsService {
   Future<bool> setSimulateOffline(bool value) =>
       _prefs.setBool(_offlineKey, value);
 
-  /// Alamat backend. Emulator Android memakai 10.0.2.2 untuk mencapai laptop.
-  String get defaultApiBaseUrl {
-    if (kIsWeb) return 'http://localhost:3000/api';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:3000/api';
-    }
-    return 'http://localhost:3000/api';
-  }
+  /// Alamat backend default: API produksi (Render).
+  /// Untuk pengembangan lokal, ubah lewat Profil > Alamat Server
+  /// (emulator Android: http://10.0.2.2:3000/api).
+  String get defaultApiBaseUrl => 'https://healthmaxxing-api.onrender.com/api';
 
   String get apiBaseUrl {
     final saved = _prefs.getString(_baseUrlKey);

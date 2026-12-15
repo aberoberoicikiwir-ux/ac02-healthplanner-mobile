@@ -37,9 +37,10 @@ Bagian mobile app dari capstone AC-02 Personalized Health & Workout Planner, tim
 4. Login memakai akun backend. Untuk demo: `klien_demo` / `demo12345`.
    Akun `pt_demo` ditolak karena aplikasi ini khusus klien.
 
-Alamat backend default:
+Alamat backend default: `https://healthmaxxing-api.onrender.com/api` (server publik).
+Untuk pengembangan lokal, ubah lewat **Profil > Alamat Server**:
 - Android Emulator: `http://10.0.2.2:3000/api`
-- HP fisik: ganti lewat **Profil > Alamat Server** ke `http://<IP-LAN-laptop>:3000/api`
+- HP fisik: `http://<IP-LAN-laptop>:3000/api`
 
 Build debug mengizinkan HTTP polos (`usesCleartextTraffic`) dan sudah meminta izin INTERNET.
 

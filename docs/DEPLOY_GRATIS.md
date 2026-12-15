@@ -131,10 +131,11 @@ Hasil: akun `klien_demo` dan `pt_demo` (password `demo12345`) + data demo ada di
 
 ---
 
-## 4. (Opsional) Arahkan HP/APK ke Backend Publik
+## 4. HP/APK ke Backend Publik
 
-- Di aplikasi: **Profil → Alamat Server** → `https://<nama-service>.onrender.com/api` (atau `https://api.healthmaxxing.web.id/api`).
-- Atau ubah default base URL di `mobile_app` lalu rebuild APK.
+- Build APK terbaru sudah memakai default `https://healthmaxxing-api.onrender.com/api`.
+- Bisa juga diubah di aplikasi: **Profil → Alamat Server** (mis. ke `https://api.healthmaxxing.web.id/api` bila custom domain dipasang).
+- Untuk pengembangan lokal, arahkan kembali ke `http://10.0.2.2:3000/api` (emulator) atau `http://<IP-LAN-laptop>:3000/api` (HP fisik).
 
 ---
 

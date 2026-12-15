@@ -79,8 +79,9 @@ class ProfilTab extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Untuk emulator Android biasanya http://10.0.2.2:3000/api. '
-              'Untuk HP fisik pakai IP laptop, mis. http://192.168.1.5:3000/api.',
+              'Default: https://healthmaxxing-api.onrender.com/api (server publik). '
+              'Untuk pengembangan lokal: emulator http://10.0.2.2:3000/api, '
+              'HP fisik http://<IP-LAN-laptop>:3000/api.',
             ),
             const SizedBox(height: 12),
             TextField(
